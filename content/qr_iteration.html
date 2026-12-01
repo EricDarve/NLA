@@ -499,7 +499,7 @@ T_k = Q_k^H A Q_k
 \[
 T_{k+1} = Q_{k+1}^H A Q_{k+1}
 \]</div>
-<p>Our goal is to find a way to compute <span class="math notranslate nohighlight">\(T_{k+1}\)</span> directly from <span class="math notranslate nohighlight">\(T_k\)</span> without needing to compute <span class="math notranslate nohighlight">\(A\)</span> or the full <span class="math notranslate nohighlight">\(Q_k\)</span> matrices.</p>
+<p>Our goal is to find a way to compute <span class="math notranslate nohighlight">\(T_{k+1}\)</span> directly from <span class="math notranslate nohighlight">\(T_k\)</span> without forming the full <span class="math notranslate nohighlight">\(Q_k\)</span> or multiplying by <span class="math notranslate nohighlight">\(A\)</span> again.</p>
 <p>For the method of QR iteration, the matrix <span class="math notranslate nohighlight">\(Q_k\)</span> is assumed to be <strong>square</strong> (i.e., we are computing all eigenvalues of a square matrix <span class="math notranslate nohighlight">\(A\)</span>).</p>
 <section id="derivation-from-orthogonal-iteration">
 <h2>Derivation from Orthogonal Iteration<a class="headerlink" href="#derivation-from-orthogonal-iteration" title="Link to this heading">#</a></h2>
@@ -609,7 +609,7 @@ A^k = \widetilde Q_k \widetilde R_k
 \]</div>
 </section>
 </div><p>The proof is provided at the end of this section.</p>
-<p>Thus <span class="math notranslate nohighlight">\(\widetilde Q_k=Q_k\)</span> when orthogonal iteration starts from <span class="math notranslate nohighlight">\(Q_0=I\)</span>.</p>
+<p>With <span class="math notranslate nohighlight">\(Q_0=I\)</span> and the same choice of QR factors at each step, orthogonal iteration gives <span class="math notranslate nohighlight">\(Q_k=\widetilde Q_k\)</span>.</p>
 </section>
 </section>
 <section id="convergence-rate">
@@ -641,12 +641,13 @@ Q_{k,\perp}^HAQ_{k,\perp}
 d_{k,i}=\|\Pi_{k,i}-\Pi_{\star,i}\|_2
 =\|(I-\Pi_{\star,i})Q_{k,i}\|_2.
 \]</div>
-<p>The extra index <span class="math notranslate nohighlight">\(i\)</span> records which leading subspace is being measured. Since <span class="math notranslate nohighlight">\(Q_k\)</span> is unitary,</p>
+<p>The extra index <span class="math notranslate nohighlight">\(i\)</span> records which leading subspace is being measured. In the unitary basis <span class="math notranslate nohighlight">\(Q_k=[Q_{k,i},Q_{k,\perp}]\)</span>, the right projector selects the first <span class="math notranslate nohighlight">\(i\)</span> columns and the left projector selects the remaining rows. Hence</p>
 <div class="math notranslate nohighlight">
-\[
-\|B_{k,i}\|_2
-=\|(I-\Pi_{k,i})A\Pi_{k,i}\|_2.
-\]</div>
+\[\begin{split}
+Q_k^H(I-\Pi_{k,i})A\Pi_{k,i}Q_k
+=\begin{pmatrix}0&amp;0\\ B_{k,i}&amp;0\end{pmatrix}.
+\end{split}\]</div>
+<p>Unitary changes of basis preserve the 2-norm, and padding a block with zeros preserves its singular values apart from extra zeros. Thus <span class="math notranslate nohighlight">\(\|(I-\Pi_{k,i})A\Pi_{k,i}\|_2=\|B_{k,i}\|_2\)</span>.</p>
 <p>The exact Schur space is invariant, so <span class="math notranslate nohighlight">\((I-\Pi_{\star,i})A\Pi_{\star,i}=0\)</span>. Subtract this zero term and regroup:</p>
 <div class="math notranslate nohighlight">
 \[\begin{split}
@@ -656,7 +657,7 @@ d_{k,i}=\|\Pi_{k,i}-\Pi_{\star,i}\|_2
 &amp;\quad +(\Pi_{\star,i}-\Pi_{k,i})A\Pi_{\star,i}.
 \end{aligned}
 \end{split}\]</div>
-<p>Taking norms gives the desired connection:</p>
+<p>Each term has norm at most <span class="math notranslate nohighlight">\(\|A\|_2d_{k,i}\)</span> because the projector has norm one and the difference of projectors has norm <span class="math notranslate nohighlight">\(d_{k,i}\)</span>. Adding the two bounds gives</p>
 <div class="math notranslate nohighlight">
 \[
 \boxed{\|B_{k,i}\|_2\le 2\|A\|_2\,d_{k,i}.}
@@ -720,34 +721,74 @@ d_{k,i}=\|\Pi_{k,i}-\Pi_{\star,i}\|_2
 \end{split}\]</div>
 </section>
 </div><p>The starting-space condition is the same one used for orthogonal iteration, specialized to <span class="math notranslate nohighlight">\(Q_0=I\)</span>. The constant depends on the eigenvector basis and the starting coordinates and can be large for a nonnormal matrix.</p>
+<p><strong>Optional proof.</strong> The following argument derives the rate in the theorem.</p>
 <div class="proof admonition" id="proof">
-<p>Proof. The subspace theorem gives <span class="math notranslate nohighlight">\(d_{k,i}\le K_i\rho_i^k\le K_i\rho^k\)</span>. As on the orthogonal-iteration page, subtracting consecutive projectors isolates column <span class="math notranslate nohighlight">\(i\)</span>:</p>
+<p>Proof. Recall that <span class="math notranslate nohighlight">\(d_{k,i}\)</span> measures the distance between the current and exact leading <span class="math notranslate nohighlight">\(i\)</span>-dimensional subspaces. It is the norm of the difference of their orthogonal projectors:</p>
 <div class="math notranslate nohighlight">
 \[
-q_{k,i}q_{k,i}^H=\Pi_{k,i}-\Pi_{k,i-1}.
+d_{k,i}=\|\Pi_{k,i}-\Pi_{\star,i}\|_2.
 \]</div>
-<p>Set <span class="math notranslate nohighlight">\(d_{k,0}=d_{k,n}=0\)</span>, since the zero space and the full space are already exact. The triangle inequality gives</p>
-<div class="math notranslate nohighlight">
-\[
-\|q_{k,i}q_{k,i}^H-q_{\star,i}q_{\star,i}^H\|_2
-\le d_{k,i}+d_{k,i-1}.
-\]</div>
-<p>Choose <span class="math notranslate nohighlight">\(\phi_{k,i}\)</span> with <span class="math notranslate nohighlight">\(|\phi_{k,i}|=1\)</span> to align <span class="math notranslate nohighlight">\(q_{k,i}\)</span> with <span class="math notranslate nohighlight">\(q_{\star,i}\)</span>. For two unit vectors, this phase choice gives</p>
+<p>For <span class="math notranslate nohighlight">\(1\le i&lt;n\)</span>, the subspace theorem gives <span class="math notranslate nohighlight">\(d_{k,i}\le K_i\rho_i^k\le K_i\rho^k\)</span>. At the endpoints, <span class="math notranslate nohighlight">\(d_{k,0}=d_{k,n}=0\)</span> because both projectors are zero for <span class="math notranslate nohighlight">\(i=0\)</span> and both are <span class="math notranslate nohighlight">\(I\)</span> for <span class="math notranslate nohighlight">\(i=n\)</span>.</p>
+<p>Adding column <span class="math notranslate nohighlight">\(i\)</span> adds one term to the projector: <span class="math notranslate nohighlight">\(\Pi_{k,i}-\Pi_{k,i-1}=q_{k,i}q_{k,i}^H\)</span>. The same identity holds for the exact basis. Subtract the two identities and apply the triangle inequality:</p>
 <div class="math notranslate nohighlight">
 \[\begin{split}
 \begin{aligned}
-\|q_{k,i}\overline{\phi_{k,i}}-q_{\star,i}\|_2^2
-&amp;=2(1-|q_{\star,i}^Hq_{k,i}|)\\
-&amp;\le 2(1-|q_{\star,i}^Hq_{k,i}|^2)\\
-&amp;=2\|q_{k,i}q_{k,i}^H-q_{\star,i}q_{\star,i}^H\|_2^2.
+\|q_{k,i}q_{k,i}^H-q_{\star,i}q_{\star,i}^H\|_2
+&amp;=\|(\Pi_{k,i}-\Pi_{\star,i})-(\Pi_{k,i-1}-\Pi_{\star,i-1})\|_2\\
+&amp;\le d_{k,i}+d_{k,i-1}.
 \end{aligned}
 \end{split}\]</div>
-<p>Thus every aligned column has error bounded by a constant times <span class="math notranslate nohighlight">\(\rho^k\)</span>. Collecting the phases in <span class="math notranslate nohighlight">\(\Phi_k=\operatorname{diag}(\phi_{k,1},\ldots,\phi_{k,n})\)</span> and bounding the matrix norm by the Frobenius norm gives</p>
+<p>Write <span class="math notranslate nohighlight">\(u=q_{k,i}\)</span> and <span class="math notranslate nohighlight">\(v=q_{\star,i}\)</span>. To compute the norm of <span class="math notranslate nohighlight">\(D=uu^H-vv^H\)</span>, first look at its action on <span class="math notranslate nohighlight">\(S=\operatorname{span}\{u,v\}\)</span>. Both vectors have unit norm. With <span class="math notranslate nohighlight">\(c=v^Hu\)</span>, we get</p>
 <div class="math notranslate nohighlight">
 \[
-\|Q_k\Phi_k^H-Q_\star\|_2\le C_Q\rho^k
+Du=u-cv,\qquad Dv=\overline c\,u-v.
 \]</div>
-<p>for a constant <span class="math notranslate nohighlight">\(C_Q\)</span> independent of <span class="math notranslate nohighlight">\(k\)</span>. Put <span class="math notranslate nohighlight">\(V_k=Q_k\Phi_k^H\)</span>. Both <span class="math notranslate nohighlight">\(V_k\)</span> and <span class="math notranslate nohighlight">\(Q_\star\)</span> are unitary, so</p>
+<p>Apply <span class="math notranslate nohighlight">\(D\)</span> a second time:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}
+\begin{aligned}
+D^2u&amp;=Du-cDv=(u-cv)-c(\overline c\,u-v)=(1-|c|^2)u,\\
+D^2v&amp;=\overline c\,Du-Dv=\overline c\,(u-cv)-(\overline c\,u-v)=(1-|c|^2)v.
+\end{aligned}
+\end{split}\]</div>
+<p>By linearity, <span class="math notranslate nohighlight">\(D^2z=(1-|c|^2)z\)</span> for every <span class="math notranslate nohighlight">\(z\in S\)</span>. Since <span class="math notranslate nohighlight">\(D^H=D\)</span>, every <strong>unit vector</strong> <span class="math notranslate nohighlight">\(z\in S\)</span> satisfies</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}
+\begin{aligned}
+\|Dz\|_2^2
+&amp;=(Dz)^H(Dz)=z^HD^HDz=z^HD^2z\\
+&amp;=(1-|c|^2)z^Hz=(1-|c|^2)\|z\|_2^2=1-|c|^2.
+\end{aligned}
+\end{split}\]</div>
+<p>For an arbitrary unit vector <span class="math notranslate nohighlight">\(x\)</span>, write <span class="math notranslate nohighlight">\(x=z+w\)</span> with <span class="math notranslate nohighlight">\(z\in S\)</span> and <span class="math notranslate nohighlight">\(w\perp S\)</span>. Both <span class="math notranslate nohighlight">\(u^Hw\)</span> and <span class="math notranslate nohighlight">\(v^Hw\)</span> vanish, so <span class="math notranslate nohighlight">\(Dw=0\)</span>. Now <span class="math notranslate nohighlight">\(\|z\|_2^2=1-\|w\|_2^2\le1\)</span>, and</p>
+<div class="math notranslate nohighlight">
+\[
+\|Dx\|_2^2=\|Dz\|_2^2=(1-|c|^2)\|z\|_2^2\le 1-|c|^2.
+\]</div>
+<p>Taking <span class="math notranslate nohighlight">\(x=u\)</span> attains this upper bound. Since <span class="math notranslate nohighlight">\(Du=(I-vv^H)u\)</span>, we obtain</p>
+<div class="math notranslate nohighlight">
+\[
+\|uu^H-vv^H\|_2^2=\|Du\|_2^2=\|(I-vv^H)u\|_2^2=1-|v^Hu|^2.
+\]</div>
+<p>Choose a unit phase <span class="math notranslate nohighlight">\(\phi_{k,i}\)</span> so that <span class="math notranslate nohighlight">\(v^Hu\,\overline{\phi_{k,i}}=|v^Hu|\)</span>. Expanding the squared distance and using <span class="math notranslate nohighlight">\(0\le |v^Hu|\le1\)</span> gives</p>
+<div class="math notranslate nohighlight">
+\[
+\|u\overline{\phi_{k,i}}-v\|_2^2
+=2(1-|v^Hu|)
+\le 2(1-|v^Hu|^2)
+=2\|uu^H-vv^H\|_2^2.
+\]</div>
+<p>Taking square roots and using the bound on consecutive projectors gives
+<span class="math notranslate nohighlight">\(\|q_{k,i}\overline{\phi_{k,i}}-q_{\star,i}\|_2\le\sqrt{2}(d_{k,i}+d_{k,i-1})\le C_i\rho^k\)</span>.
+Collect the phases in <span class="math notranslate nohighlight">\(\Phi_k=\operatorname{diag}(\phi_{k,1},\ldots,\phi_{k,n})\)</span>. The squared Frobenius norm sums the squared column errors, so</p>
+<div class="math notranslate nohighlight">
+\[
+\|Q_k\Phi_k^H-Q_\star\|_2
+\le\|Q_k\Phi_k^H-Q_\star\|_F
+\le\left(\sum_{i=1}^n C_i^2\right)^{1/2}\rho^k
+=C_Q\rho^k.
+\]</div>
+<p>Put <span class="math notranslate nohighlight">\(V_k=Q_k\Phi_k^H\)</span>. Both <span class="math notranslate nohighlight">\(V_k\)</span> and <span class="math notranslate nohighlight">\(Q_\star\)</span> are unitary, so</p>
 <div class="math notranslate nohighlight">
 \[\begin{split}
 \begin{aligned}
@@ -760,7 +801,7 @@ q_{k,i}q_{k,i}^H=\Pi_{k,i}-\Pi_{k,i-1}.
 &amp;\le 2\|A\|_2C_Q\rho^k.
 \end{aligned}
 \end{split}\]</div>
-<p>Take <span class="math notranslate nohighlight">\(C=2\|A\|_2C_Q\)</span>. Diagonal phase changes leave diagonal entries unchanged and preserve the magnitudes of other entries. Since <span class="math notranslate nohighlight">\(T\)</span> is upper triangular, the entrywise bounds follow.</p>
+<p>Take <span class="math notranslate nohighlight">\(C=2\|A\|_2C_Q\)</span>. Diagonal phase changes leave diagonal entries unchanged and preserve the magnitudes of other entries. Every entry of an error matrix <span class="math notranslate nohighlight">\(E\)</span> satisfies <span class="math notranslate nohighlight">\(|E_{j\ell}|=|e_j^HEe_\ell|\le\|E\|_2\)</span>. Apply this to <span class="math notranslate nohighlight">\(E=\Phi_kT_k\Phi_k^H-T\)</span>, using <span class="math notranslate nohighlight">\(T_{jj}=\lambda_j\)</span> and <span class="math notranslate nohighlight">\(T_{j\ell}=0\)</span> for <span class="math notranslate nohighlight">\(j&gt;\ell\)</span>.</p>
 </div>
 <p>The slowest adjacent eigenvalue ratio controls this overall bound. The block bounds above can give faster rates for particular parts of <span class="math notranslate nohighlight">\(T_k\)</span>. We do not need to compute <span class="math notranslate nohighlight">\(\Phi_k\)</span> to read the diagonal approximations or monitor the entries below the diagonal; its role is to account for signs or phases when comparing the whole matrix with a fixed Schur factor. Entries above the diagonal may continue to change with those phases.</p>
 </section>
@@ -794,27 +835,33 @@ q_{k,i}q_{k,i}^H=\Pi_{k,i}-\Pi_{k,i-1}.
 \end{aligned}
 \end{split}\]</div>
 </section>
-</div><div class="proof admonition" id="proof">
-<p>Proof. Use the phase-aligned unit vector <span class="math notranslate nohighlight">\(v_{k,j}=q_{k,j}\overline{\phi_{k,j}}\)</span> from the preceding proof. Its Rayleigh quotient is unchanged by this phase, so</p>
+</div><p><strong>Optional proof.</strong></p>
+<div class="proof admonition" id="proof">
+<p>Proof. Choose the phase of <span class="math notranslate nohighlight">\(q_{k,j}\)</span> that brings it closest to the exact Schur vector <span class="math notranslate nohighlight">\(q_{\star,j}\)</span>. Call the resulting unit vector <span class="math notranslate nohighlight">\(v\)</span>. Its Rayleigh quotient is unchanged, so</p>
 <div class="math notranslate nohighlight">
 \[
-(T_k)_{jj}=v_{k,j}^HAv_{k,j},
-\qquad
-\lambda_j=q_{\star,j}^HAq_{\star,j}.
+(T_k)_{jj}=v^HAv,\qquad \lambda_j=q_{\star,j}^HAq_{\star,j}.
 \]</div>
-<p>Subtracting these expressions gives</p>
+<p>Add and subtract <span class="math notranslate nohighlight">\(q_{\star,j}^HAv\)</span>. Since both vectors have unit norm,</p>
 <div class="math notranslate nohighlight">
 \[\begin{split}
 \begin{aligned}
 (T_k)_{jj}-\lambda_j
-&amp;=(v_{k,j}-q_{\star,j})^HAv_{k,j}\\
-&amp;\quad+q_{\star,j}^HA(v_{k,j}-q_{\star,j}),\\
-|(T_k)_{jj}-\lambda_j|
-&amp;\le 2\|A\|_2\,\|v_{k,j}-q_{\star,j}\|_2\\
-&amp;\le 2\sqrt{2}\|A\|_2(d_{k,j}+d_{k,j-1}).
+&amp;=(v-q_{\star,j})^HAv+q_{\star,j}^HA(v-q_{\star,j}),\\
+|(T_k)_{jj}-\lambda_j|&amp;\le 2\|A\|_2\,\|v-q_{\star,j}\|_2.
 \end{aligned}
 \end{split}\]</div>
-<p>For <span class="math notranslate nohighlight">\(1&lt;j&lt;n\)</span>, substituting the two subspace bounds yields</p>
+<p>Recall that <span class="math notranslate nohighlight">\(d_{k,i}\)</span> measures the distance between the subspaces spanned by the first <span class="math notranslate nohighlight">\(i\)</span> columns of <span class="math notranslate nohighlight">\(Q_k\)</span> and <span class="math notranslate nohighlight">\(Q_\star\)</span>. If <span class="math notranslate nohighlight">\(\Pi_{k,i}\)</span> and <span class="math notranslate nohighlight">\(\Pi_{\star,i}\)</span> are the orthogonal projectors onto these spaces, then</p>
+<div class="math notranslate nohighlight">
+\[
+d_{k,i}=\|\Pi_{k,i}-\Pi_{\star,i}\|_2.
+\]</div>
+<p>Column <span class="math notranslate nohighlight">\(j\)</span> spans the line in the first <span class="math notranslate nohighlight">\(j\)</span> columns perpendicular to the first <span class="math notranslate nohighlight">\(j-1\)</span>. The preceding proof bounds its error using both subspace distances:</p>
+<div class="math notranslate nohighlight">
+\[
+\|v-q_{\star,j}\|_2\le\sqrt{2}\,(d_{k,j}+d_{k,j-1}).
+\]</div>
+<p>For <span class="math notranslate nohighlight">\(1&lt;j&lt;n\)</span>, insert this estimate into the Rayleigh quotient bound above and use <span class="math notranslate nohighlight">\(d_{k,i}\le K_i\rho_i^k\)</span> for <span class="math notranslate nohighlight">\(i=j\)</span> and <span class="math notranslate nohighlight">\(i=j-1\)</span>:</p>
 <div class="math notranslate nohighlight">
 \[\begin{split}
 \begin{aligned}
@@ -838,10 +885,7 @@ q_{k,i}q_{k,i}^H=\Pi_{k,i}-\Pi_{k,i-1}.
 <span class="c1"># We use np.copy() so the original matrix A is not modified</span>
 <span class="n">Tk</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
 
-<span class="c1"># The 'not_converged' condition is abstract.</span>
-<span class="c1"># In a real implementation, you would check if the</span>
-<span class="c1"># sub-diagonal elements are all close to zero.</span>
-<span class="c1"># For this example, we'll just run a fixed number of iterations.</span>
+<span class="c1"># Use a fixed number of sweeps to illustrate the iteration.</span>
 <span class="n">num_iterations</span> <span class="o">=</span> <span class="mi">20</span>
 
 <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">num_iterations</span><span class="p">):</span>

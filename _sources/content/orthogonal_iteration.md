@@ -330,6 +330,7 @@ A ratio near one gives slow separation; a smaller ratio gives faster separation.
 
 This proof assumes diagonalizability. Orthogonal iteration can also be applied to matrices that are not diagonalizable, but their convergence bounds may include polynomial factors in $k$. [Arbenz's notes on subspace iteration](https://people.inf.ethz.ch/arbenz/ewp/Lnotes/chapter8.pdf) give further analysis.
 
+(sec:oi-nested-schur-directions)=
 ## From Nested Subspaces to Schur Directions
 
 For full iteration, $p=n$, the columns of $Q_k$ always span $\mathbb C^n$. Convergence of that full space says nothing about the individual directions. The two-dimensional example illustrates what matters: the **leading column spaces** converge.

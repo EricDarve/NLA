@@ -16,7 +16,7 @@ $$
 T_{k+1} = Q_{k+1}^H A Q_{k+1}
 $$
 
-Our goal is to find a way to compute $T_{k+1}$ directly from $T_k$ without needing to compute $A$ or the full $Q_k$ matrices.
+Our goal is to find a way to compute $T_{k+1}$ directly from $T_k$ without forming the full $Q_k$ or multiplying by $A$ again.
 
 For the method of QR iteration, the matrix $Q_k$ is assumed to be **square** (i.e., we are computing all eigenvalues of a square matrix $A$).
 
@@ -147,7 +147,7 @@ $$
 
 The proof is provided at the end of this section.
 
-Thus $\widetilde Q_k=Q_k$ when orthogonal iteration starts from $Q_0=I$.
+With $Q_0=I$ and the same choice of QR factors at each step, orthogonal iteration gives $Q_k=\widetilde Q_k$.
 
 ## Convergence Rate
 
@@ -183,12 +183,14 @@ d_{k,i}=\|\Pi_{k,i}-\Pi_{\star,i}\|_2
 =\|(I-\Pi_{\star,i})Q_{k,i}\|_2.
 $$
 
-The extra index $i$ records which leading subspace is being measured. Since $Q_k$ is unitary,
+The extra index $i$ records which leading subspace is being measured. In the unitary basis $Q_k=[Q_{k,i},Q_{k,\perp}]$, the right projector selects the first $i$ columns and the left projector selects the remaining rows. Hence
 
 $$
-\|B_{k,i}\|_2
-=\|(I-\Pi_{k,i})A\Pi_{k,i}\|_2.
+Q_k^H(I-\Pi_{k,i})A\Pi_{k,i}Q_k
+=\begin{pmatrix}0&0\\ B_{k,i}&0\end{pmatrix}.
 $$
+
+Unitary changes of basis preserve the 2-norm, and padding a block with zeros preserves its singular values apart from extra zeros. Thus $\|(I-\Pi_{k,i})A\Pi_{k,i}\|_2=\|B_{k,i}\|_2$.
 
 The exact Schur space is invariant, so $(I-\Pi_{\star,i})A\Pi_{\star,i}=0$. Subtract this zero term and regroup:
 
@@ -200,7 +202,7 @@ $$
 \end{aligned}
 $$
 
-Taking norms gives the desired connection:
+Each term has norm at most $\|A\|_2d_{k,i}$ because the projector has norm one and the difference of projectors has norm $d_{k,i}$. Adding the two bounds gives
 
 $$
 \boxed{\|B_{k,i}\|_2\le 2\|A\|_2\,d_{k,i}.}
@@ -276,38 +278,85 @@ $$
 
 The starting-space condition is the same one used for orthogonal iteration, specialized to $Q_0=I$. The constant depends on the eigenvector basis and the starting coordinates and can be large for a nonnormal matrix.
 
+**Optional proof.** The following argument derives the rate in the theorem.
+
 :::{prf:proof}
-The subspace theorem gives $d_{k,i}\le K_i\rho_i^k\le K_i\rho^k$. As on the orthogonal-iteration page, subtracting consecutive projectors isolates column $i$:
+Recall that $d_{k,i}$ measures the distance between the current and exact leading $i$-dimensional subspaces. It is the norm of the difference of their orthogonal projectors:
 
 $$
-q_{k,i}q_{k,i}^H=\Pi_{k,i}-\Pi_{k,i-1}.
+d_{k,i}=\|\Pi_{k,i}-\Pi_{\star,i}\|_2.
 $$
 
-Set $d_{k,0}=d_{k,n}=0$, since the zero space and the full space are already exact. The triangle inequality gives
+For $1\le i<n$, the subspace theorem gives $d_{k,i}\le K_i\rho_i^k\le K_i\rho^k$. At the endpoints, $d_{k,0}=d_{k,n}=0$ because both projectors are zero for $i=0$ and both are $I$ for $i=n$.
 
-$$
-\|q_{k,i}q_{k,i}^H-q_{\star,i}q_{\star,i}^H\|_2
-\le d_{k,i}+d_{k,i-1}.
-$$
-
-Choose $\phi_{k,i}$ with $|\phi_{k,i}|=1$ to align $q_{k,i}$ with $q_{\star,i}$. For two unit vectors, this phase choice gives
+Adding column $i$ adds one term to the projector: $\Pi_{k,i}-\Pi_{k,i-1}=q_{k,i}q_{k,i}^H$. The same identity holds for the exact basis. Subtract the two identities and apply the triangle inequality:
 
 $$
 \begin{aligned}
-\|q_{k,i}\overline{\phi_{k,i}}-q_{\star,i}\|_2^2
-&=2(1-|q_{\star,i}^Hq_{k,i}|)\\
-&\le 2(1-|q_{\star,i}^Hq_{k,i}|^2)\\
-&=2\|q_{k,i}q_{k,i}^H-q_{\star,i}q_{\star,i}^H\|_2^2.
+\|q_{k,i}q_{k,i}^H-q_{\star,i}q_{\star,i}^H\|_2
+&=\|(\Pi_{k,i}-\Pi_{\star,i})-(\Pi_{k,i-1}-\Pi_{\star,i-1})\|_2\\
+&\le d_{k,i}+d_{k,i-1}.
 \end{aligned}
 $$
 
-Thus every aligned column has error bounded by a constant times $\rho^k$. Collecting the phases in $\Phi_k=\operatorname{diag}(\phi_{k,1},\ldots,\phi_{k,n})$ and bounding the matrix norm by the Frobenius norm gives
+Write $u=q_{k,i}$ and $v=q_{\star,i}$. To compute the norm of $D=uu^H-vv^H$, first look at its action on $S=\operatorname{span}\{u,v\}$. Both vectors have unit norm. With $c=v^Hu$, we get
 
 $$
-\|Q_k\Phi_k^H-Q_\star\|_2\le C_Q\rho^k
+Du=u-cv,\qquad Dv=\overline c\,u-v.
 $$
 
-for a constant $C_Q$ independent of $k$. Put $V_k=Q_k\Phi_k^H$. Both $V_k$ and $Q_\star$ are unitary, so
+Apply $D$ a second time:
+
+$$
+\begin{aligned}
+D^2u&=Du-cDv=(u-cv)-c(\overline c\,u-v)=(1-|c|^2)u,\\
+D^2v&=\overline c\,Du-Dv=\overline c\,(u-cv)-(\overline c\,u-v)=(1-|c|^2)v.
+\end{aligned}
+$$
+
+By linearity, $D^2z=(1-|c|^2)z$ for every $z\in S$. Since $D^H=D$, every **unit vector** $z\in S$ satisfies
+
+$$
+\begin{aligned}
+\|Dz\|_2^2
+&=(Dz)^H(Dz)=z^HD^HDz=z^HD^2z\\
+&=(1-|c|^2)z^Hz=(1-|c|^2)\|z\|_2^2=1-|c|^2.
+\end{aligned}
+$$
+
+For an arbitrary unit vector $x$, write $x=z+w$ with $z\in S$ and $w\perp S$. Both $u^Hw$ and $v^Hw$ vanish, so $Dw=0$. Now $\|z\|_2^2=1-\|w\|_2^2\le1$, and
+
+$$
+\|Dx\|_2^2=\|Dz\|_2^2=(1-|c|^2)\|z\|_2^2\le 1-|c|^2.
+$$
+
+Taking $x=u$ attains this upper bound. Since $Du=(I-vv^H)u$, we obtain
+
+$$
+\|uu^H-vv^H\|_2^2=\|Du\|_2^2=\|(I-vv^H)u\|_2^2=1-|v^Hu|^2.
+$$
+
+Choose a unit phase $\phi_{k,i}$ so that $v^Hu\,\overline{\phi_{k,i}}=|v^Hu|$. Expanding the squared distance and using $0\le |v^Hu|\le1$ gives
+
+$$
+\|u\overline{\phi_{k,i}}-v\|_2^2
+=2(1-|v^Hu|)
+\le 2(1-|v^Hu|^2)
+=2\|uu^H-vv^H\|_2^2.
+$$
+
+Taking square roots and using the bound on consecutive projectors gives
+$\|q_{k,i}\overline{\phi_{k,i}}-q_{\star,i}\|_2\le\sqrt{2}(d_{k,i}+d_{k,i-1})\le C_i\rho^k$.
+Collect the phases in $\Phi_k=\operatorname{diag}(\phi_{k,1},\ldots,\phi_{k,n})$. The squared Frobenius norm sums the squared column errors, so
+
+$$
+\|Q_k\Phi_k^H-Q_\star\|_2
+\le\|Q_k\Phi_k^H-Q_\star\|_F
+\le\left(\sum_{i=1}^n C_i^2\right)^{1/2}\rho^k
+=C_Q\rho^k.
+$$
+
+Put $V_k=Q_k\Phi_k^H$. Both $V_k$ and $Q_\star$ are unitary, so
 
 $$
 \begin{aligned}
@@ -321,7 +370,7 @@ $$
 \end{aligned}
 $$
 
-Take $C=2\|A\|_2C_Q$. Diagonal phase changes leave diagonal entries unchanged and preserve the magnitudes of other entries. Since $T$ is upper triangular, the entrywise bounds follow.
+Take $C=2\|A\|_2C_Q$. Diagonal phase changes leave diagonal entries unchanged and preserve the magnitudes of other entries. Every entry of an error matrix $E$ satisfies $|E_{j\ell}|=|e_j^HEe_\ell|\le\|E\|_2$. Apply this to $E=\Phi_kT_k\Phi_k^H-T$, using $T_{jj}=\lambda_j$ and $T_{j\ell}=0$ for $j>\ell$.
 :::
 
 The slowest adjacent eigenvalue ratio controls this overall bound. The block bounds above can give faster rates for particular parts of $T_k$. We do not need to compute $\Phi_k$ to read the diagonal approximations or monitor the entries below the diagonal; its role is to account for signs or phases when comparing the whole matrix with a fixed Schur factor. Entries above the diagonal may continue to change with those phases.
@@ -359,29 +408,38 @@ $$
 $$
 :::
 
+**Optional proof.**
+
 :::{prf:proof}
-Use the phase-aligned unit vector $v_{k,j}=q_{k,j}\overline{\phi_{k,j}}$ from the preceding proof. Its Rayleigh quotient is unchanged by this phase, so
+Choose the phase of $q_{k,j}$ that brings it closest to the exact Schur vector $q_{\star,j}$. Call the resulting unit vector $v$. Its Rayleigh quotient is unchanged, so
 
 $$
-(T_k)_{jj}=v_{k,j}^HAv_{k,j},
-\qquad
-\lambda_j=q_{\star,j}^HAq_{\star,j}.
+(T_k)_{jj}=v^HAv,\qquad \lambda_j=q_{\star,j}^HAq_{\star,j}.
 $$
 
-Subtracting these expressions gives
+Add and subtract $q_{\star,j}^HAv$. Since both vectors have unit norm,
 
 $$
 \begin{aligned}
 (T_k)_{jj}-\lambda_j
-&=(v_{k,j}-q_{\star,j})^HAv_{k,j}\\
-&\quad+q_{\star,j}^HA(v_{k,j}-q_{\star,j}),\\
-|(T_k)_{jj}-\lambda_j|
-&\le 2\|A\|_2\,\|v_{k,j}-q_{\star,j}\|_2\\
-&\le 2\sqrt{2}\|A\|_2(d_{k,j}+d_{k,j-1}).
+&=(v-q_{\star,j})^HAv+q_{\star,j}^HA(v-q_{\star,j}),\\
+|(T_k)_{jj}-\lambda_j|&\le 2\|A\|_2\,\|v-q_{\star,j}\|_2.
 \end{aligned}
 $$
 
-For $1<j<n$, substituting the two subspace bounds yields
+Recall that $d_{k,i}$ measures the distance between the subspaces spanned by the first $i$ columns of $Q_k$ and $Q_\star$. If $\Pi_{k,i}$ and $\Pi_{\star,i}$ are the orthogonal projectors onto these spaces, then
+
+$$
+d_{k,i}=\|\Pi_{k,i}-\Pi_{\star,i}\|_2.
+$$
+
+Column $j$ spans the line in the first $j$ columns perpendicular to the first $j-1$. The preceding proof bounds its error using both subspace distances:
+
+$$
+\|v-q_{\star,j}\|_2\le\sqrt{2}\,(d_{k,j}+d_{k,j-1}).
+$$
+
+For $1<j<n$, insert this estimate into the Rayleigh quotient bound above and use $d_{k,i}\le K_i\rho_i^k$ for $i=j$ and $i=j-1$:
 
 $$
 \begin{aligned}
@@ -409,10 +467,7 @@ import numpy as np
 # We use np.copy() so the original matrix A is not modified
 Tk = np.copy(A)
 
-# The 'not_converged' condition is abstract.
-# In a real implementation, you would check if the
-# sub-diagonal elements are all close to zero.
-# For this example, we'll just run a fixed number of iterations.
+# Use a fixed number of sweeps to illustrate the iteration.
 num_iterations = 20
 
 for k in range(num_iterations):

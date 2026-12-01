@@ -458,12 +458,7 @@
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#extracting-eigenvalues-from-a-subspace">Extracting Eigenvalues from a Subspace</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#from-subspace-convergence-to-schur-form">From Subspace Convergence to Schur Form</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#one-gap-convergence-of-the-subspace">One Gap: Convergence of the Subspace</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#strict-ordering-convergence-of-schur-directions">Strict Ordering: Convergence of Schur Directions</a></li>
-</ul>
-</li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#from-orthogonal-iteration-to-qr-iteration">From Orthogonal Iteration to QR Iteration</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reading-eigenvalues-from-the-diagonal">Reading Eigenvalues from the Diagonal</a></li>
 </ul>
             </nav>
         </div>
@@ -477,94 +472,35 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="orthogonal-iteration-and-eigenvalues">
 <h1>Orthogonal Iteration and Eigenvalues<a class="headerlink" href="#orthogonal-iteration-and-eigenvalues" title="Link to this heading">#</a></h1>
-<p>The <a class="reference internal" href="orthogonal_iteration.html"><span class="std std-doc">previous section</span></a> establishes how orthogonal iteration finds invariant subspaces and Schur directions. To use these results for eigenvalue computation, we represent the action of <span class="math notranslate nohighlight">\(A\)</span> in the current basis.</p>
-<p>We keep the same notation: <span class="math notranslate nohighlight">\(Q_\star\)</span> is an exact Schur basis in <span class="math notranslate nohighlight">\(A=Q_\star TQ_\star^H\)</span>, with <span class="math notranslate nohighlight">\(|\lambda_1|\ge\cdots\ge|\lambda_n|\)</span>, and <span class="math notranslate nohighlight">\(Q_k\in\mathbb C^{n\times p}\)</span> is the orthonormal basis at iteration <span class="math notranslate nohighlight">\(k\)</span>.</p>
+<p>Orthogonal iteration gives us a basis <span class="math notranslate nohighlight">\(Q_k\)</span> with <span class="math notranslate nohighlight">\(p\)</span> orthonormal columns. How can we use this basis to estimate eigenvalues of <span class="math notranslate nohighlight">\(A\)</span>?</p>
 <section id="extracting-eigenvalues-from-a-subspace">
 <h2>Extracting Eigenvalues from a Subspace<a class="headerlink" href="#extracting-eigenvalues-from-a-subspace" title="Link to this heading">#</a></h2>
-<p>For <span class="math notranslate nohighlight">\(p&lt;n\)</span>, a vector in the current subspace has the form <span class="math notranslate nohighlight">\(u=Q_ky\)</span>. Multiplication by <span class="math notranslate nohighlight">\(A\)</span> can take it outside the subspace. Projecting back gives</p>
+<p>Write a vector in the current subspace as <span class="math notranslate nohighlight">\(u=Q_ky\)</span>. Applying <span class="math notranslate nohighlight">\(A\)</span> can take <span class="math notranslate nohighlight">\(u\)</span> outside the subspace. Projecting <span class="math notranslate nohighlight">\(Au\)</span> back gives</p>
 <div class="math notranslate nohighlight">
 \[
-T_k=Q_k^HAQ_k,
-\qquad
-Q_kQ_k^HAu=Q_kT_ky.
+Q_kQ_k^HAu=Q_kT_ky,
+\qquad T_k=Q_k^HAQ_k.
 \]</div>
-<p>The <span class="math notranslate nohighlight">\(p\times p\)</span> matrix <span class="math notranslate nohighlight">\(T_k\)</span> therefore describes the projected action of <span class="math notranslate nohighlight">\(A\)</span>. For <span class="math notranslate nohighlight">\(p=1\)</span>, it is the Rayleigh quotient used in the power method. For general <span class="math notranslate nohighlight">\(p\)</span>, its eigenvalues are called <strong>Ritz values</strong>. Take a unit eigenvector of <span class="math notranslate nohighlight">\(T_k\)</span>:</p>
+<p>The <span class="math notranslate nohighlight">\(p\times p\)</span> matrix <span class="math notranslate nohighlight">\(T_k\)</span> represents this projected action in the basis <span class="math notranslate nohighlight">\(Q_k\)</span>. For <span class="math notranslate nohighlight">\(p=1\)</span>, it is the Rayleigh quotient. For larger <span class="math notranslate nohighlight">\(p\)</span>, solve the small eigenvalue problem <span class="math notranslate nohighlight">\(T_ky=\theta y\)</span> with <span class="math notranslate nohighlight">\(\|y\|_2=1\)</span>. Then <span class="math notranslate nohighlight">\(\theta\)</span> is a <strong>Ritz value</strong> and <span class="math notranslate nohighlight">\(u=Q_ky\)</span> is its <strong>Ritz vector</strong>.</p>
+<p>How closely does this pair satisfy the original equation? With <span class="math notranslate nohighlight">\(E_k=AQ_k-Q_kT_k\)</span>, its residual is</p>
 <div class="math notranslate nohighlight">
 \[
-T_ky=\theta y,
-\qquad \|y\|_2=1.
+Au-\theta u=AQ_ky-Q_kT_ky=E_ky,
+\qquad \|Au-\theta u\|_2\le\|E_k\|_2.
 \]</div>
-<p>The corresponding <strong>Ritz vector</strong> <span class="math notranslate nohighlight">\(u=Q_ky\)</span> also has unit norm. Using the subspace residual <span class="math notranslate nohighlight">\(E_k=AQ_k-Q_kT_k\)</span> from the previous section,</p>
-<div class="math notranslate nohighlight">
-\[\begin{split}
-\begin{aligned}
-Au-\theta u
-&amp;=AQ_ky-Q_kT_ky\\
-&amp;=E_ky,\\
-\|Au-\theta u\|_2
-&amp;\le\|E_k\|_2.
-\end{aligned}
-\end{split}\]</div>
-<p>Because <span class="math notranslate nohighlight">\(Q_k^HE_k=Q_k^HAQ_k-T_k=0\)</span>, this residual is perpendicular to the current subspace. Thus the Ritz pair satisfies the eigenvector equation after projection. If the subspace is exactly invariant, <span class="math notranslate nohighlight">\(E_k=0\)</span> and <span class="math notranslate nohighlight">\((\theta,u)\)</span> is an exact eigenpair of <span class="math notranslate nohighlight">\(A\)</span>. For a nonnormal matrix, the eigenvalue error can be much larger than the residual.</p>
+<p>The residual is perpendicular to the subspace because <span class="math notranslate nohighlight">\(Q_k^HE_k=0\)</span>. An invariant subspace gives <span class="math notranslate nohighlight">\(E_k=0\)</span>, so every Ritz pair is exact. For a nonnormal matrix, even a small residual can accompany a large eigenvalue error.</p>
+<p>When the subspace converges to the leading <span class="math notranslate nohighlight">\(p\)</span>-dimensional invariant subspace, its Ritz values converge as a set to the leading <span class="math notranslate nohighlight">\(p\)</span> eigenvalues, counting multiplicities. The basis can still rotate within that space, so we use the eigenvalues of <span class="math notranslate nohighlight">\(T_k\)</span> here. Its diagonal entries alone can give different values.</p>
 </section>
-<section id="from-subspace-convergence-to-schur-form">
-<h2>From Subspace Convergence to Schur Form<a class="headerlink" href="#from-subspace-convergence-to-schur-form" title="Link to this heading">#</a></h2>
-<section id="one-gap-convergence-of-the-subspace">
-<h3>One Gap: Convergence of the Subspace<a class="headerlink" href="#one-gap-convergence-of-the-subspace" title="Link to this heading">#</a></h3>
-<p>For <span class="math notranslate nohighlight">\(p&lt;n\)</span>, suppose the preceding convergence theorem applies: <span class="math notranslate nohighlight">\(A=X\Lambda X^{-1}\)</span> is diagonalizable, <span class="math notranslate nohighlight">\(|\lambda_p|&gt;|\lambda_{p+1}|\)</span>, and the first <span class="math notranslate nohighlight">\(p\)</span> rows of <span class="math notranslate nohighlight">\(X^{-1}Q_0\)</span> form an invertible matrix. The columns of <span class="math notranslate nohighlight">\(X\)</span> follow the eigenvalue ordering above.</p>
-<p>This gap controls separation of the wanted subspace from the unwanted directions. No gaps within the wanted group are assumed. Thus <span class="math notranslate nohighlight">\(\operatorname{range}(Q_k)\)</span> approaches <span class="math notranslate nohighlight">\(\operatorname{range}(Q_{\star,p})\)</span>, but <strong>the basis matrix <span class="math notranslate nohighlight">\(Q_k\)</span> need not converge</strong>. Two orthonormal vectors can keep rotating within a plane even though the plane itself stays fixed.</p>
-<p>To compare the current basis with the exact one, we need a general unitary <span class="math notranslate nohighlight">\(p\times p\)</span> matrix <span class="math notranslate nohighlight">\(W_k\)</span> that can mix its columns. Subspace convergence guarantees that such matrices exist with</p>
-<div class="math notranslate nohighlight">
-\[
-\|Q_kW_k^H-Q_{\star,p}\|_2\longrightarrow0.
-\]</div>
-<p>The alignment depends on the unknown target basis <span class="math notranslate nohighlight">\(Q_{\star,p}\)</span>, so <span class="math notranslate nohighlight">\(W_k\)</span> is not available as a step of the algorithm. Its role here is theoretical: it lets us express what subspace convergence implies for <span class="math notranslate nohighlight">\(T_k\)</span>. Writing the leading <span class="math notranslate nohighlight">\(p\times p\)</span> Schur block as</p>
-<div class="math notranslate nohighlight">
-\[
-T_{\star,p}=Q_{\star,p}^HAQ_{\star,p},
-\]</div>
-<p>we obtain</p>
-<div class="math notranslate nohighlight">
-\[
-\|W_kT_kW_k^H-T_{\star,p}\|_2\longrightarrow0.
-\]</div>
-<p>Unitary changes of basis preserve eigenvalues, and eigenvalues depend continuously on matrix entries. Thus the Ritz values approach <span class="math notranslate nohighlight">\(\lambda_1,\ldots,\lambda_p\)</span>, up to reordering and counting multiplicities. However, this argument does not give a computable rotation that makes <span class="math notranslate nohighlight">\(T_k\)</span> triangular, nor does it show that its diagonal entries approach the eigenvalues.</p>
-</section>
-<section id="strict-ordering-convergence-of-schur-directions">
-<h3>Strict Ordering: Convergence of Schur Directions<a class="headerlink" href="#strict-ordering-convergence-of-schur-directions" title="Link to this heading">#</a></h3>
-<p>For full iteration, <span class="math notranslate nohighlight">\(p=n\)</span>, <span class="math notranslate nohighlight">\(T_k\)</span> is unitarily similar to <span class="math notranslate nohighlight">\(A\)</span>. This guarantees that the two matrices have the same eigenvalues in exact arithmetic, but it does not compute their values. Finding the eigenvalues of a general <span class="math notranslate nohighlight">\(T_k\)</span> is still the original eigenvalue problem. Convergence of the individual Schur directions provides a way to read the eigenvalues from its diagonal.</p>
-<p>As proved on the previous page, this stronger conclusion holds when</p>
-<div class="math notranslate nohighlight">
-\[
-|\lambda_1|&gt;\cdots&gt;|\lambda_n|&gt;0,
-\]</div>
-<p>and the starting-space condition holds for every leading set of columns. Now every leading subspace converges, fixing each Schur direction. The only remaining freedom is a sign or unit complex phase for each column. Following the power method’s notation <span class="math notranslate nohighlight">\(\phi_k\)</span> for a single phase, write these phases as <span class="math notranslate nohighlight">\(\phi_{k,j}\)</span> and collect them in a <strong>diagonal</strong> unitary matrix</p>
-<div class="math notranslate nohighlight">
-\[
-\Phi_k=\operatorname{diag}(\phi_{k,1},\ldots,\phi_{k,n}),
-\qquad |\phi_{k,j}|=1.
-\]</div>
-<p>Whereas <span class="math notranslate nohighlight">\(W_k\)</span> may mix columns, <span class="math notranslate nohighlight">\(\Phi_k\)</span> only adjusts their phases, giving</p>
-<div class="math notranslate nohighlight">
-\[\begin{split}
-\begin{aligned}
-\|Q_k\Phi_k^H-Q_\star\|_2&amp;\longrightarrow0,\\
-\|\Phi_kT_k\Phi_k^H-T\|_2&amp;\longrightarrow0.
-\end{aligned}
-\end{split}\]</div>
-<p>We do not need to compute <span class="math notranslate nohighlight">\(\Phi_k\)</span>: these phase adjustments leave diagonal entries unchanged and preserve the magnitudes of all other entries. Since <span class="math notranslate nohighlight">\(T\)</span> is upper triangular, the unadjusted matrix <span class="math notranslate nohighlight">\(T_k\)</span> therefore satisfies</p>
+<section id="reading-eigenvalues-from-the-diagonal">
+<h2>Reading Eigenvalues from the Diagonal<a class="headerlink" href="#reading-eigenvalues-from-the-diagonal" title="Link to this heading">#</a></h2>
+<p>With a full basis (<span class="math notranslate nohighlight">\(p=n\)</span>), <span class="math notranslate nohighlight">\(T_k=Q_k^HAQ_k\)</span> already has the same eigenvalues as <span class="math notranslate nohighlight">\(A\)</span>. What improves with iteration is that those eigenvalues become visible on the diagonal.</p>
+<p>Assume <span class="math notranslate nohighlight">\(|\lambda_1|&gt;\cdots&gt;|\lambda_n|&gt;0\)</span> and the <a class="reference internal" href="orthogonal_iteration.html#sec-oi-nested-schur-directions"><span class="std std-ref">starting-space condition</span></a> holds for each leading set of columns. Then the first <span class="math notranslate nohighlight">\(j\)</span> columns approach an invariant subspace for every <span class="math notranslate nohighlight">\(j\)</span>. Applying <span class="math notranslate nohighlight">\(A\)</span> to column <span class="math notranslate nohighlight">\(j\)</span> therefore leaves a vanishing component along the later columns. These components are precisely the entries below the diagonal in column <span class="math notranslate nohighlight">\(j\)</span> of <span class="math notranslate nohighlight">\(T_k\)</span>. The limiting Schur directions give</p>
 <div class="math notranslate nohighlight">
 \[
 \boxed{(T_k)_{jj}\longrightarrow\lambda_j,
-\qquad (T_k)_{j\ell}\longrightarrow0\quad(j&gt;\ell).}
+\qquad (T_k)_{ij}\longrightarrow0\quad(i&gt;j).}
 \]</div>
-<p>This gives a way to compute the eigenvalues from the diagonal of <span class="math notranslate nohighlight">\(T_k\)</span> without knowing <span class="math notranslate nohighlight">\(Q_\star\)</span> or correcting the phases. Entries above the diagonal may keep changing with those phases.</p>
-</section>
-</section>
-<section id="from-orthogonal-iteration-to-qr-iteration">
-<h2>From Orthogonal Iteration to QR Iteration<a class="headerlink" href="#from-orthogonal-iteration-to-qr-iteration" title="Link to this heading">#</a></h2>
-<p>The diagonal approximations can also guide acceleration through <strong>shifts</strong>. Replacing <span class="math notranslate nohighlight">\(A\)</span> by <span class="math notranslate nohighlight">\(A-\mu I\)</span> preserves its invariant subspaces while changing the eigenvalue ratios that control convergence. Suitable choices can speed up convergence; their selection and analysis are developed in <a class="reference internal" href="qr_iteration_with_shifts.html"><span class="std std-doc">shifted QR iteration</span></a>.</p>
-<p>To turn these results into a practical eigenvalue method, the <a class="reference internal" href="qr_iteration.html"><span class="std std-doc">next section</span></a> derives an update from <span class="math notranslate nohighlight">\(T_k\)</span> directly to <span class="math notranslate nohighlight">\(T_{k+1}\)</span> using a QR factorization. This <strong>QR iteration</strong> produces the same matrix sequence without explicitly updating the full basis <span class="math notranslate nohighlight">\(Q_k\)</span> and forming <span class="math notranslate nohighlight">\(Q_k^HAQ_k\)</span> at every step.</p>
+<p><a class="reference internal" href="qr_iteration.html"><span class="std std-doc">QR iteration</span></a> computes the same sequence by updating <span class="math notranslate nohighlight">\(T_k\)</span> directly. Its diagonal estimates can then guide the choice of <a class="reference internal" href="qr_iteration_with_shifts.html"><span class="std std-doc">shifts</span></a> to accelerate convergence.</p>
 </section>
 </section>
 
@@ -635,12 +571,7 @@ T_{\star,p}=Q_{\star,p}^HAQ_{\star,p},
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#extracting-eigenvalues-from-a-subspace">Extracting Eigenvalues from a Subspace</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#from-subspace-convergence-to-schur-form">From Subspace Convergence to Schur Form</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#one-gap-convergence-of-the-subspace">One Gap: Convergence of the Subspace</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#strict-ordering-convergence-of-schur-directions">Strict Ordering: Convergence of Schur Directions</a></li>
-</ul>
-</li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#from-orthogonal-iteration-to-qr-iteration">From Orthogonal Iteration to QR Iteration</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reading-eigenvalues-from-the-diagonal">Reading Eigenvalues from the Diagonal</a></li>
 </ul>
   </nav></div>
 
