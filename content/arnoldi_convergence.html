@@ -752,19 +752,26 @@ u_\ell=\frac{v_\ell}{\|v_\ell\|_2}
 }
 \]</div>
 </section>
-</div><div class="proof admonition" id="proof">
+</div><p><strong>Optional proof.</strong></p>
+<div class="proof admonition" id="proof">
 <p>Proof. The polynomial <span class="math notranslate nohighlight">\(s_\ell\)</span> has degree <span class="math notranslate nohighlight">\(k-1\)</span>, so <span class="math notranslate nohighlight">\(v_\ell=s_\ell(A)q_1\)</span> lies in <span class="math notranslate nohighlight">\(\mathcal K_k\)</span>. It is nonzero: otherwise a monic degree-<span class="math notranslate nohighlight">\((k-1)\)</span> polynomial would make the first <span class="math notranslate nohighlight">\(k\)</span> Krylov generators linearly dependent, contradicting the absence of earlier breakdown. The factorization gives</p>
 <div class="math notranslate nohighlight">
 \[
 (A-\theta_\ell I)v_\ell=p_k(A)q_1.
 \]</div>
-<p>The right side is perpendicular to <span class="math notranslate nohighlight">\(\mathcal K_k\)</span> by the optimality proof. Since <span class="math notranslate nohighlight">\(v_\ell\)</span> lies in that subspace, projecting gives</p>
+<p>Since <span class="math notranslate nohighlight">\(v_\ell\in\mathcal K_k\)</span>, write <span class="math notranslate nohighlight">\(v_\ell=Q_ky_\ell\)</span>. The columns of <span class="math notranslate nohighlight">\(Q_k\)</span> are orthonormal, so <span class="math notranslate nohighlight">\(y_\ell=Q_k^Hv_\ell\)</span> gives its coordinates in the Arnoldi basis.</p>
+<p>The optimality proof showed that <span class="math notranslate nohighlight">\(p_k(A)q_1\perp\mathcal K_k\)</span>, so its inner product with each column of <span class="math notranslate nohighlight">\(Q_k\)</span> is zero. Multiply the factorization above by <span class="math notranslate nohighlight">\(Q_k^H\)</span> and substitute <span class="math notranslate nohighlight">\(v_\ell=Q_ky_\ell\)</span>:</p>
 <div class="math notranslate nohighlight">
-\[
-(H_k-\theta_\ell I)Q_k^Hv_\ell
-=Q_k^Hp_k(A)q_1=0.
-\]</div>
-<p>Thus <span class="math notranslate nohighlight">\(v_\ell\)</span> is a Ritz-vector direction for <span class="math notranslate nohighlight">\(\theta_\ell\)</span>. Dividing <span class="math notranslate nohighlight">\((A-\theta_\ell I)v_\ell=p_k(A)q_1\)</span> by <span class="math notranslate nohighlight">\(\|v_\ell\|_2\)</span> and taking norms proves the residual formula.</p>
+\[\begin{split}
+\begin{aligned}
+0
+&amp;=Q_k^Hp_k(A)q_1\\
+&amp;=Q_k^H(A-\theta_\ell I)Q_ky_\ell\\
+&amp;=(Q_k^HAQ_k-\theta_\ell Q_k^HQ_k)y_\ell\\
+&amp;=(H_k-\theta_\ell I)y_\ell.
+\end{aligned}
+\end{split}\]</div>
+<p>Here <span class="math notranslate nohighlight">\(H_k=Q_k^HAQ_k\)</span> and <span class="math notranslate nohighlight">\(Q_k^HQ_k=I\)</span>. Since <span class="math notranslate nohighlight">\(v_\ell=Q_ky_\ell\ne0\)</span>, its coordinate vector <span class="math notranslate nohighlight">\(y_\ell\)</span> is nonzero. Thus <span class="math notranslate nohighlight">\(H_ky_\ell=\theta_\ell y_\ell\)</span>, and lifting this eigenvector back to <span class="math notranslate nohighlight">\(\mathcal K_k\)</span> gives the Ritz-vector direction <span class="math notranslate nohighlight">\(v_\ell\)</span>. Dividing <span class="math notranslate nohighlight">\((A-\theta_\ell I)v_\ell=p_k(A)q_1\)</span> by <span class="math notranslate nohighlight">\(\|v_\ell\|_2\)</span> and taking norms proves the residual formula.</p>
 </div>
 <p>Thus <span class="math notranslate nohighlight">\(\|p_k(A)q_1\|_2\)</span> must be small relative to <span class="math notranslate nohighlight">\(\|s_\ell(A)q_1\|_2\)</span>, the norm of the vector before normalization, for this Ritz pair to have a small residual.</p>
 <p>To compare this direction with a wanted eigenvector <span class="math notranslate nohighlight">\(x_1\)</span> of eigenvalue <span class="math notranslate nohighlight">\(\lambda_1\)</span>, assume <span class="math notranslate nohighlight">\(s_\ell(\lambda_1)\ne0\)</span> and rescale the same polynomial as</p>

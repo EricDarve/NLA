@@ -315,6 +315,8 @@ $$
 $$
 :::
 
+**Optional proof.**
+
 :::{prf:proof}
 The polynomial $s_\ell$ has degree $k-1$, so $v_\ell=s_\ell(A)q_1$ lies in $\mathcal K_k$. It is nonzero: otherwise a monic degree-$(k-1)$ polynomial would make the first $k$ Krylov generators linearly dependent, contradicting the absence of earlier breakdown. The factorization gives
 
@@ -322,14 +324,21 @@ $$
 (A-\theta_\ell I)v_\ell=p_k(A)q_1.
 $$
 
-The right side is perpendicular to $\mathcal K_k$ by the optimality proof. Since $v_\ell$ lies in that subspace, projecting gives
+Since $v_\ell\in\mathcal K_k$, write $v_\ell=Q_ky_\ell$. The columns of $Q_k$ are orthonormal, so $y_\ell=Q_k^Hv_\ell$ gives its coordinates in the Arnoldi basis.
+
+The optimality proof showed that $p_k(A)q_1\perp\mathcal K_k$, so its inner product with each column of $Q_k$ is zero. Multiply the factorization above by $Q_k^H$ and substitute $v_\ell=Q_ky_\ell$:
 
 $$
-(H_k-\theta_\ell I)Q_k^Hv_\ell
-=Q_k^Hp_k(A)q_1=0.
+\begin{aligned}
+0
+&=Q_k^Hp_k(A)q_1\\
+&=Q_k^H(A-\theta_\ell I)Q_ky_\ell\\
+&=(Q_k^HAQ_k-\theta_\ell Q_k^HQ_k)y_\ell\\
+&=(H_k-\theta_\ell I)y_\ell.
+\end{aligned}
 $$
 
-Thus $v_\ell$ is a Ritz-vector direction for $\theta_\ell$. Dividing $(A-\theta_\ell I)v_\ell=p_k(A)q_1$ by $\|v_\ell\|_2$ and taking norms proves the residual formula.
+Here $H_k=Q_k^HAQ_k$ and $Q_k^HQ_k=I$. Since $v_\ell=Q_ky_\ell\ne0$, its coordinate vector $y_\ell$ is nonzero. Thus $H_ky_\ell=\theta_\ell y_\ell$, and lifting this eigenvector back to $\mathcal K_k$ gives the Ritz-vector direction $v_\ell$. Dividing $(A-\theta_\ell I)v_\ell=p_k(A)q_1$ by $\|v_\ell\|_2$ and taking norms proves the residual formula.
 :::
 
 Thus $\|p_k(A)q_1\|_2$ must be small relative to $\|s_\ell(A)q_1\|_2$, the norm of the vector before normalization, for this Ritz pair to have a small residual.
